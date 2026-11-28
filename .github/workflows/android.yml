@@ -134,11 +134,17 @@ jobs:
           # padding of --dyn-syms differs between GNU and LLVM readelf, so match
           # the undefined marker and the symbol name separately instead of
           # assuming they sit one space apart.
+          # Grep the captured text instead of piping it: `grep -q` exits on the
+          # first match, the writer then takes SIGPIPE, and `pipefail` turns
+          # that into a failure even though the match succeeded.
           syms=$("$readelf" --dyn-syms --wide "$addon")
-          echo "$syms" | grep -qE '\bUND\b' || { echo "::error::no undefined symbols"; exit 1; }
-          echo "$syms" | grep -qE '\bUND\b.*\bnapi_[a-z_]+\b' || { echo "::error::no napi imports"; exit 1; }
-          count=$(echo "$syms" | grep -cE '\bUND\b.*\bnapi_[a-z_]+\b' || true)
+          count=$(grep -cE '\bUND\b.*\bnapi_[a-z_]+\b' <<< "$syms" || true)
           echo "napi imports: $count"
+          if [ "$count" -lt 1 ]; then
+            echo "::error::no napi imports"
+            printf '%s\n' "$syms" | head -20
+            exit 1
+          fi
 
       - name: Lay out prebuilds and npm packages
         shell: bash
