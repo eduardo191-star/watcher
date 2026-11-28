@@ -130,8 +130,15 @@ jobs:
               *) echo "::error::unexpected dependency $lib"; exit 1 ;;
             esac
           done
-          # napi symbols must be imports resolved by the host runtime.
-          "$readelf" --dyn-syms "$addon" | grep -q " UND .*napi_" || { echo "::error::no napi imports"; exit 1; }
+          # napi symbols must be imports resolved by the host runtime. The column
+          # padding of --dyn-syms differs between GNU and LLVM readelf, so match
+          # the undefined marker and the symbol name separately instead of
+          # assuming they sit one space apart.
+          syms=$("$readelf" --dyn-syms --wide "$addon")
+          echo "$syms" | grep -qE '\bUND\b' || { echo "::error::no undefined symbols"; exit 1; }
+          echo "$syms" | grep -qE '\bUND\b.*\bnapi_[a-z_]+\b' || { echo "::error::no napi imports"; exit 1; }
+          count=$(echo "$syms" | grep -cE '\bUND\b.*\bnapi_[a-z_]+\b' || true)
+          echo "napi imports: $count"
 
       - name: Lay out prebuilds and npm packages
         shell: bash
