@@ -77,7 +77,27 @@ for (let triple of triples) {
     t += '-' + libc;
   }
 
+  // A workflow builds one platform at a time, so only packages whose prebuild
+  // exists are emitted. Copying the full list failed with ENOENT for every
+  // other target.
+  let prebuild = `${dir}/prebuilds/${platform}-${arch}/@parcel+watcher.${
+    libc || 'glibc'
+  }.node`;
+  if (!fs.existsSync(prebuild)) {
+    continue;
+  }
+
   buildNode(triple, t);
+}
+
+// Nothing was built for a platform the top-level package still lists would
+// make npm install a tarball with no matching binary, so the list is narrowed
+// to the packages that were actually emitted.
+for (let name of Object.keys(optionalDependencies)) {
+  let t = name.replace('@parcel/watcher-', '');
+  if (!fs.existsSync(`${dir}/npm/${t}/watcher.node`)) {
+    delete optionalDependencies[name];
+  }
 }
 
 try {
