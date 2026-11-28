@@ -104,6 +104,7 @@ jobs:
             -DANDROID_ABI="$ANDROID_ABI" \
             -DANDROID_PLATFORM="android-$ANDROID_API_LEVEL" \
             -DANDROID_STL=c++_static \
+            -DANDROID_ALLOW_UNDEFINED_SYMBOLS=ON \
             -DCMAKE_BUILD_TYPE=Release \
             -DNODE_ADDON_INCLUDE_DIR="$NODE_ADDON_INCLUDE_DIR" \
             -DNODE_API_INCLUDE_DIR="$NODE_API_INCLUDE_DIR"

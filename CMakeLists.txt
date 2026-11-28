@@ -64,14 +64,17 @@ target_compile_definitions(watcher PRIVATE
 
 target_compile_options(watcher PRIVATE -fstack-protector-strong)
 
-# napi_* stay undefined on purpose: the embedding runtime exports them. The
-# NDK toolchain links shared objects with `-z defs` (--no-undefined), which
-# would fail on every napi_* reference, so both the lld option and the `-z`
-# override are given here: they come after the toolchain flags on the link
-# line, which is what makes them win.
-target_link_options(watcher PRIVATE
-    "-Wl,--unresolved-symbols=ignore-all"
-    "-Wl,-z,undefs")
+# napi_* stay undefined on purpose: the embedding runtime (Node or Bun)
+# exports them. The NDK toolchain links shared libraries with `-z defs`
+# (--no-undefined) by default, which fails on every napi_* reference, so the
+# build passes ANDROID_ALLOW_UNDEFINED_SYMBOLS=ON. That variable is honoured by
+# the NDK's own toolchain file; plain `-Wl,--no-undefined`/`-z undefs` flags do
+# not win because lld applies the first `-z` it sees.
+if(NOT ANDROID_ALLOW_UNDEFINED_SYMBOLS)
+  message(
+    FATAL_ERROR
+      "Configure with -DANDROID_ALLOW_UNDEFINED_SYMBOLS=ON: an N-API addon must keep napi_* undefined.")
+endif()
 
 set_target_properties(watcher PROPERTIES
     PREFIX ""
