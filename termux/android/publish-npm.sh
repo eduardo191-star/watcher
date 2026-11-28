@@ -9,8 +9,12 @@
 #
 # npm cannot publish into a scope the account does not own, so each tarball is
 # repacked under the org scope:
-#   @parcel/watcher        -> @eduardo191labs/parcel-watcher
+#   @parcel/watcher        -> @eduardo191labs/watcher
 #   watcher-android-arm64  -> @eduardo191labs/watcher-android-arm64
+#
+# The top-level name is `watcher`, not `parcel-watcher`: npm rejects names that
+# are too close to an existing package (the registry accepted the publish but
+# never served it), so a distinct name is required.
 #
 # index.js already tries the upstream specifier first and this fork's name
 # second, so both resolution paths keep working.
@@ -35,7 +39,7 @@ shopt -s nullglob
 for tgz in "$SRC"/*.tgz; do
   name="$(tar xzOf "$tgz" package/package.json | python3 -c 'import json,sys;print(json.load(sys.stdin)["name"])')"
   case "$name" in
-    @parcel/watcher) target="@eduardo191labs/parcel-watcher" ;;
+    @parcel/watcher) target="@eduardo191labs/watcher" ;;
     watcher-android-*) target="@eduardo191labs/$name" ;;
     *) echo "skip $name (not a watcher package this fork owns)"; continue ;;
   esac
@@ -56,7 +60,7 @@ for field in ("dependencies", "optionalDependencies", "peerDependencies", "devDe
         continue
     for key in list(deps):
         if key == "@parcel/watcher":
-            deps["@eduardo191labs/parcel-watcher"] = deps.pop(key)
+            deps["@eduardo191labs/watcher"] = deps.pop(key)
         elif key.startswith("watcher-android-") or key.startswith("@parcel/watcher-android-"):
             suffix = key.split("/")[-1].replace("watcher-android-", "")
             deps[f"@eduardo191labs/watcher-android-{suffix}"] = deps.pop(key)
