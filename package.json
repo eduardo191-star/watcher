@@ -5,7 +5,7 @@
   "types": "index.d.ts",
   "repository": {
     "type": "git",
-    "url": "https://github.com/parcel-bundler/watcher.git"
+    "url": "https://github.com/eduardo191-star/watcher.git"
   },
   "description": "A native C++ Node module for querying and subscribing to filesystem events. Used by Parcel 2.",
   "license": "MIT",
@@ -26,7 +26,8 @@
     "LICENSE",
     "src",
     "scripts/build-from-source.js",
-    "binding.gyp"
+    "binding.gyp",
+    "CMakeLists.txt"
   ],
   "scripts": {
     "prebuild": "prebuildify --napi --strip --tag-libc",
@@ -37,17 +38,6 @@
   },
   "engines": {
     "node": ">= 10.0.0"
-  },
-  "husky": {
-    "hooks": {
-      "pre-commit": "lint-staged"
-    }
-  },
-  "lint-staged": {
-    "*.{js,mjs,json,md,ts,flow}": [
-      "prettier --write",
-      "git add"
-    ]
   },
   "dependencies": {
     "detect-libc": "^2.0.3",

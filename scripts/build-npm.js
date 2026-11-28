@@ -52,6 +52,9 @@ const triples = [
   {
     platform: 'android',
     arch: 'arm64',
+    // Bionic, so no libc suffix. The fork cannot publish into the @parcel
+    // scope, hence the unscoped name index.js falls back to on Android.
+    fallbackName: 'watcher-android-arm64',
   },
   {
     platform: 'freebsd',
@@ -91,7 +94,7 @@ fs.writeFileSync(
 
 function buildNode(triple, t) {
   let pkg2 = {...pkg};
-  pkg2.name = `@parcel/watcher-${t}`;
+  pkg2.name = triple.fallbackName || `@parcel/watcher-${t}`;
   pkg2.os = [triple.platform];
   pkg2.cpu = [triple.arch];
   if (triple.libc) {

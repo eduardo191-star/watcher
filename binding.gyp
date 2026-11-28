@@ -36,7 +36,7 @@
             "ARCHS": ["arm64"]
           }
         }],
-        ['OS=="linux" or OS=="android"', {
+        ['OS=="linux"', {
           "sources": [
             "src/watchman/BSER.cc",
             "src/watchman/WatchmanBackend.cc",
@@ -46,6 +46,22 @@
           ],
           "defines": [
             "WATCHMAN",
+            "INOTIFY",
+            "BRUTE_FORCE"
+          ]
+        }],
+        # Android/Bionic runs inotify and no watchman daemon exists there, so
+        # the watchman backend is left out: compiling it would only add a
+        # popen("watchman ...") probe that always fails. iOS-style gyp hosts
+        # also never define OS=="android", so this branch is only reached by
+        # an explicit --target_os=android build.
+        ['OS=="android"', {
+          "sources": [
+            "src/shared/BruteForceBackend.cc",
+            "src/linux/InotifyBackend.cc",
+            "src/unix/legacy.cc"
+          ],
+          "defines": [
             "INOTIFY",
             "BRUTE_FORCE"
           ]
